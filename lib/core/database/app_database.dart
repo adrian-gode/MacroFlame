@@ -37,10 +37,18 @@ class AppDatabase extends _$AppDatabase {
     onCreate: (m) => m.createAll(),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+
       // Einstellungszeile mit Standardwerten anlegen, falls sie fehlt.
-      await into(
-        appSettings,
-      ).insert(const AppSettingsCompanion(), mode: InsertMode.insertOrIgnore);
+      // Die ID muss ausdrücklich 1 sein: Bei einer `INTEGER PRIMARY KEY`-
+      // Spalte ignoriert SQLite den Standardwert und vergibt die nächste
+      // freie Nummer. Dann entstand bei jedem Start eine neue Zeile.
+      await into(appSettings).insert(
+        const AppSettingsCompanion(id: Value(1)),
+        mode: InsertMode.insertOrIgnore,
+      );
+      // Aufräumen nach diesem Fehler (frühe Testversionen): Es darf nur
+      // die Zeile mit ID 1 geben.
+      await (delete(appSettings)..where((s) => s.id.isNotValue(1))).go();
     },
   );
 }

@@ -4,12 +4,19 @@ import '../../../core/local_day.dart';
 const List<int> streakTierThresholds = [3, 7, 14, 30, 100, 365];
 
 class StreakInfo {
-  const StreakInfo({required this.current, required this.longest});
+  const StreakInfo({
+    required this.current,
+    required this.longest,
+    this.trackedToday = false,
+  });
 
   /// Aktuelle Serie. Hat der Nutzer heute noch nichts eingetragen, zählt die
   /// Serie bis gestern weiter, sie reißt erst, wenn ein ganzer Tag fehlt.
   final int current;
   final int longest;
+
+  /// Ob heute schon etwas eingetragen wurde.
+  final bool trackedToday;
 
   /// 0 = noch keine Stufe, 1 = ab 3 Tagen, … 6 = ab 365 Tagen.
   int get tier => streakTierThresholds.where((t) => current >= t).length;
@@ -21,8 +28,9 @@ StreakInfo calculateStreak(Iterable<LocalDay> trackedDays, LocalDay today) {
   final days = trackedDays.where((d) => !d.isAfter(today)).toSet();
   if (days.isEmpty) return const StreakInfo(current: 0, longest: 0);
 
+  final trackedToday = days.contains(today);
   var current = 0;
-  var cursor = days.contains(today) ? today : today.previous;
+  var cursor = trackedToday ? today : today.previous;
   while (days.contains(cursor)) {
     current++;
     cursor = cursor.previous;
@@ -36,5 +44,9 @@ StreakInfo calculateStreak(Iterable<LocalDay> trackedDays, LocalDay today) {
     if (run > longest) longest = run;
   }
 
-  return StreakInfo(current: current, longest: longest);
+  return StreakInfo(
+    current: current,
+    longest: longest,
+    trackedToday: trackedToday,
+  );
 }

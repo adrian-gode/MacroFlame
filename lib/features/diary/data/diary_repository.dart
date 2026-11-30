@@ -21,6 +21,16 @@ class DiaryRepository {
     return query.watch();
   }
 
+  /// Alle Tage mit mindestens einem Eintrag (für die Streak).
+  Stream<List<LocalDay>> watchTrackedDays() {
+    final day = _db.diaryEntries.day;
+    final query = _db.selectOnly(_db.diaryEntries, distinct: true)
+      ..addColumns([day]);
+    return query.watch().map(
+      (rows) => [for (final row in rows) row.readWithConverter(day)!],
+    );
+  }
+
   /// Trägt [grams] eines Lebensmittels ein. Mit [unit] wird die Menge als
   /// „[unitCount] × Einheit“ angezeigt, sonst in g bzw. ml.
   ///

@@ -44,5 +44,13 @@ void main() {
       expect(calculateStreak(lastDays(30), today).tier, 4);
       expect(calculateStreak(lastDays(400), today).tier, 6);
     });
+
+    test('merkt sich, ob heute schon getrackt wurde', () {
+      expect(calculateStreak(lastDays(3), today).trackedToday, isTrue);
+      expect(
+        calculateStreak(lastDays(3, offset: 1), today).trackedToday,
+        isFalse,
+      );
+    });
   });
 }

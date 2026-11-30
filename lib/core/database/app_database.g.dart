@@ -2131,7 +2131,7 @@ class $DiaryEntriesTable extends DiaryEntries
     return $DiaryEntriesTable(attachedDatabase, alias);
   }
 
-  static TypeConverter<LocalDay, String> $converterday =
+  static JsonTypeConverter2<LocalDay, String, String> $converterday =
       const LocalDayConverter();
 }
 
@@ -2230,7 +2230,9 @@ class DiaryEntry extends DataClass implements Insertable<DiaryEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DiaryEntry(
       id: serializer.fromJson<int>(json['id']),
-      day: serializer.fromJson<LocalDay>(json['day']),
+      day: $DiaryEntriesTable.$converterday.fromJson(
+        serializer.fromJson<String>(json['day']),
+      ),
       slot: serializer.fromJson<int>(json['slot']),
       foodId: serializer.fromJson<int?>(json['foodId']),
       name: serializer.fromJson<String>(json['name']),
@@ -2249,7 +2251,9 @@ class DiaryEntry extends DataClass implements Insertable<DiaryEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'day': serializer.toJson<LocalDay>(day),
+      'day': serializer.toJson<String>(
+        $DiaryEntriesTable.$converterday.toJson(day),
+      ),
       'slot': serializer.toJson<int>(slot),
       'foodId': serializer.toJson<int?>(foodId),
       'name': serializer.toJson<String>(name),
@@ -2666,7 +2670,7 @@ class $WeightEntriesTable extends WeightEntries
     return $WeightEntriesTable(attachedDatabase, alias);
   }
 
-  static TypeConverter<LocalDay, String> $converterday =
+  static JsonTypeConverter2<LocalDay, String, String> $converterday =
       const LocalDayConverter();
 }
 
@@ -2711,7 +2715,9 @@ class WeightEntry extends DataClass implements Insertable<WeightEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return WeightEntry(
       id: serializer.fromJson<int>(json['id']),
-      day: serializer.fromJson<LocalDay>(json['day']),
+      day: $WeightEntriesTable.$converterday.fromJson(
+        serializer.fromJson<String>(json['day']),
+      ),
       weightKg: serializer.fromJson<double>(json['weightKg']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -2721,7 +2727,9 @@ class WeightEntry extends DataClass implements Insertable<WeightEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'day': serializer.toJson<LocalDay>(day),
+      'day': serializer.toJson<String>(
+        $WeightEntriesTable.$converterday.toJson(day),
+      ),
       'weightKg': serializer.toJson<double>(weightKg),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };

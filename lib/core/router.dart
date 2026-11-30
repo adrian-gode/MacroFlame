@@ -7,7 +7,11 @@ import '../features/profile/profile_page.dart';
 import '../features/weight/weight_page.dart';
 
 /// Die Hauptbereiche der App, je ein Tab in der unteren Leiste.
-final appRouter = GoRouter(
+///
+/// Eine Funktion statt eines globalen Objekts: Jede App-Instanz bekommt
+/// ihre eigene Navigation. Sonst merkt sich der Router den zuletzt offenen
+/// Tab über Tests hinweg.
+GoRouter createAppRouter() => GoRouter(
   initialLocation: '/diary',
   routes: [
     StatefulShellRoute.indexedStack(

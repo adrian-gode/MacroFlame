@@ -7,7 +7,9 @@ import '../local_day.dart';
 enum FoodSource { openFoodFacts, builtin, custom }
 
 /// Speichert [LocalDay] als Text `YYYY-MM-DD`. Lesbar und richtig sortierbar.
-class LocalDayConverter extends TypeConverter<LocalDay, String> {
+/// Als [JsonTypeConverter] auch im Backup (JSON) im selben Format.
+class LocalDayConverter extends TypeConverter<LocalDay, String>
+    with JsonTypeConverter<LocalDay, String> {
   const LocalDayConverter();
 
   @override

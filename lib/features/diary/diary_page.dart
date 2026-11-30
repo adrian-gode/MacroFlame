@@ -13,6 +13,8 @@ import '../foods/presentation/amount_sheet.dart';
 import '../profile/profile_page.dart' show openGoalsPage;
 import 'presentation/day_summary_card.dart';
 import 'presentation/meal_section.dart';
+import '../streak/presentation/streak_badge.dart';
+import '../streak/presentation/streak_sheet.dart';
 import 'presentation/quick_add_dialog.dart';
 
 /// Das Tagebuch eines Tages: Tagessumme oben, darunter die Mahlzeiten.
@@ -102,6 +104,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
     final day = _selectedDay ?? today;
     final entries = ref.watch(diaryEntriesProvider(day));
     final targets = ref.watch(macroTargetsProvider);
+    final streak = ref.watch(streakProvider);
 
     void selectDay(LocalDay d) =>
         setState(() => _selectedDay = d == today ? null : d);
@@ -112,19 +115,40 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Kompakte Pfeile und ein Datum, das sich bei Platzmangel kürzt:
+            // Auf schmalen Handys teilt sich die Zeile den Platz mit der
+            // Streak.
             IconButton(
               tooltip: 'Vorheriger Tag',
+              visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.chevron_left),
               onPressed: () => selectDay(day.previous),
             ),
-            Text(_dayLabel(day, today)),
+            Flexible(
+              child: Text(
+                _dayLabel(day, today),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
             IconButton(
               tooltip: 'Nächster Tag',
+              visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.chevron_right),
               onPressed: () => selectDay(day.next),
             ),
           ],
         ),
+        actions: [
+          if (streak != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: StreakBadge(
+                streak: streak,
+                onTap: () => showStreakSheet(context, streak),
+              ),
+            ),
+        ],
       ),
       body: entries.when(
         loading: () => const Center(child: CircularProgressIndicator()),
