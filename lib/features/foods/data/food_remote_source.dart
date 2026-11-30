@@ -105,7 +105,7 @@ class OpenFoodFactsSource implements FoodRemoteSource {
     OpenFoodAPIConfiguration.globalCountry = OpenFoodFactsCountry.GERMANY;
   }
 
-  static const _appName = 'TrackingApp';
+  static const _appName = 'MacroFlame';
   static const _appVersion = '0.1.0';
   static const _timeout = Duration(seconds: 10);
 

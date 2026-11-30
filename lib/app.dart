@@ -23,7 +23,7 @@ class _TrackingAppState extends State<TrackingApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'TrackingApp',
+      title: 'MacroFlame',
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
       themeMode: ThemeMode.system,

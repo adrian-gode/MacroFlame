@@ -2,7 +2,7 @@
     <!-- Für die Lebensmittelsuche über Open Food Facts -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="tracking_app"
+        android:label="MacroFlame"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

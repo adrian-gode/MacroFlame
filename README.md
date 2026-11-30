@@ -1,6 +1,4 @@
-# TrackingApp
-Fitness Tracking App for calories and Makros
-
+# MacroFlame
 Schlanker Kalorien- und Makro-Tracker ohne Werbung und ohne Schnickschnack.
 Alle Daten bleiben lokal auf dem Gerät.
 
