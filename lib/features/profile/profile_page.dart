@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/providers.dart';
 import '../../shared/format.dart';
+import '../backup/presentation/backup_card.dart';
 import '../goals/presentation/goals_page.dart';
 
 /// Öffnet die Ziele über allen Tabs (ohne untere Leiste).
@@ -69,6 +70,7 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
           ),
+          const BackupCard(),
         ],
       ),
     );

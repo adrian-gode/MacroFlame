@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show BuildContext;
 
+import '../features/backup/data/backup_files.dart';
+import '../features/backup/data/backup_service.dart';
 import '../features/diary/data/diary_repository.dart';
 import '../features/foods/data/food_remote_source.dart';
 import '../features/foods/data/food_repository.dart';
@@ -54,6 +56,15 @@ final diaryEntriesProvider = StreamProvider.autoDispose
 
 final recentFoodsProvider = StreamProvider.autoDispose<List<Food>>(
   (ref) => ref.watch(foodRepositoryProvider).watchRecent(),
+);
+
+final backupServiceProvider = Provider<BackupService>(
+  (ref) => BackupService(ref.watch(databaseProvider)),
+);
+
+/// Teilen und Dateiauswahl fürs Backup; in Tests ersetzbar.
+final backupFilesProvider = Provider<BackupFiles>(
+  (ref) => const PlatformBackupFiles(),
 );
 
 final goalsRepositoryProvider = Provider<GoalsRepository>(
