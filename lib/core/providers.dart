@@ -71,6 +71,10 @@ final latestWeightProvider = StreamProvider<WeightEntry?>(
   (ref) => ref.watch(weightRepositoryProvider).watchLatest(),
 );
 
+final weightEntriesProvider = StreamProvider.autoDispose<List<WeightEntry>>(
+  (ref) => ref.watch(weightRepositoryProvider).watchAll(),
+);
+
 /// Die Tagesziele, berechnet aus den gespeicherten Zielen und dem zuletzt
 /// eingetragenen Gewicht. `null`, solange eins von beiden fehlt.
 final macroTargetsProvider = Provider<MacroTargets?>((ref) {
