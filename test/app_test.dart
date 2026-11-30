@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tracking_app/app.dart';
 import 'package:tracking_app/core/database/app_database.dart';
 import 'package:tracking_app/core/providers.dart';
+import 'package:tracking_app/features/goals/presentation/goals_page.dart';
 
 import 'features/food_and_diary_repository_test.dart' show FakeRemote;
 
@@ -142,6 +143,65 @@ void main() {
     await settle(tester);
     expect(find.text('Döner'), findsNothing);
     expect(find.text('Rückgängig'), findsOneWidget);
+
+    await tearDownApp(tester, db);
+  });
+
+  testWidgets('Ziele festlegen zeigt Fortschritt im Tagebuch und im Profil', (
+    tester,
+  ) async {
+    final db = await pumpApp(tester);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Ziele festlegen'));
+    await settle(tester);
+    expect(find.text('Ziele'), findsOneWidget);
+
+    // Standard ist „Abnehmen“: Eiweiß = 80 kg × 2,0 = 160 g.
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Aktuelles Gewicht'),
+      '80',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Kalorienziel pro Tag'),
+      '2600',
+    );
+    await settle(tester);
+    expect(find.text('berechnet: 160'), findsOneWidget);
+
+    final save = find.widgetWithText(FilledButton, 'Speichern');
+    // Gezielt die Liste der Ziele-Seite scrollen: Darunter liegt noch das
+    // Tagebuch, und auch Textfelder enthalten intern Scrollables.
+    await tester.scrollUntilVisible(
+      save,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(GoalsPage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(save);
+    await settle(tester);
+
+    // Zurück im Tagebuch: Fortschritt statt „Ziele festlegen“.
+    expect(
+      find.textContaining(' / 2.600 kcal', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text('noch 2.600'), findsOneWidget);
+    expect(find.text('0 / 160 g'), findsOneWidget);
+
+    await tester.tap(find.text('Profil'));
+    await settle(tester);
+    expect(find.text('Abnehmen · 80 kg'), findsOneWidget);
+    expect(find.text('Ziele bearbeiten'), findsOneWidget);
+
+    // Gewicht wurde als Eintrag für heute gespeichert.
+    final weights = await tester.runAsync(
+      () => db.select(db.weightEntries).get(),
+    );
+    expect(weights!.single.weightKg, 80);
 
     await tearDownApp(tester, db);
   });

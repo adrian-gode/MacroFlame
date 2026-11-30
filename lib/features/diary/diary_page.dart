@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../foods/domain/nutrition.dart';
 import '../foods/presentation/add_food_page.dart';
 import '../foods/presentation/amount_sheet.dart';
+import '../profile/profile_page.dart' show openGoalsPage;
 import 'presentation/day_summary_card.dart';
 import 'presentation/meal_section.dart';
 import 'presentation/quick_add_dialog.dart';
@@ -100,6 +101,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
     final today = LocalDay.today(dayStartHour: settings?.dayStartHour ?? 0);
     final day = _selectedDay ?? today;
     final entries = ref.watch(diaryEntriesProvider(day));
+    final targets = ref.watch(macroTargetsProvider);
 
     void selectDay(LocalDay d) =>
         setState(() => _selectedDay = d == today ? null : d);
@@ -140,6 +142,8 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
             children: [
               DaySummaryCard(
                 total: Nutrition.sum(list.map((e) => e.nutrition)),
+                targets: targets,
+                onSetGoals: () => openGoalsPage(context),
               ),
               for (var slot = 0; slot < slotCount; slot++)
                 MealSection(

@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/diary/data/diary_repository.dart';
 import '../features/foods/data/food_remote_source.dart';
 import '../features/foods/data/food_repository.dart';
+import '../features/goals/data/goals_repository.dart';
+import '../features/goals/domain/macro_calculator.dart';
+import '../features/weight/data/weight_repository.dart';
 import 'database/app_database.dart';
 import 'local_day.dart';
 
@@ -42,3 +45,35 @@ final diaryEntriesProvider = StreamProvider.autoDispose
 final recentFoodsProvider = StreamProvider.autoDispose<List<Food>>(
   (ref) => ref.watch(foodRepositoryProvider).watchRecent(),
 );
+
+final goalsRepositoryProvider = Provider<GoalsRepository>(
+  (ref) => GoalsRepository(ref.watch(databaseProvider)),
+);
+
+final weightRepositoryProvider = Provider<WeightRepository>(
+  (ref) => WeightRepository(ref.watch(databaseProvider)),
+);
+
+final goalProvider = StreamProvider<Goal?>(
+  (ref) => ref.watch(goalsRepositoryProvider).watch(),
+);
+
+final latestWeightProvider = StreamProvider<WeightEntry?>(
+  (ref) => ref.watch(weightRepositoryProvider).watchLatest(),
+);
+
+/// Die Tagesziele, berechnet aus den gespeicherten Zielen und dem zuletzt
+/// eingetragenen Gewicht. `null`, solange eins von beiden fehlt.
+final macroTargetsProvider = Provider<MacroTargets?>((ref) {
+  final goal = ref.watch(goalProvider).value;
+  final weight = ref.watch(latestWeightProvider).value;
+  if (goal == null || weight == null) return null;
+  return calculateMacroTargets(
+    kcal: goal.kcalTarget,
+    bodyWeightKg: weight.weightKg,
+    goal: goal.goalType,
+    protein: goal.proteinTarget,
+    carbs: goal.carbsTarget,
+    fat: goal.fatTarget,
+  );
+});
