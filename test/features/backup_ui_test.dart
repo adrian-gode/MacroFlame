@@ -86,7 +86,7 @@ void main() {
     await tapButton('Backup erstellen');
     expect(
       files.sharedName,
-      matches(r'^tracking_app_backup_\d{4}-\d\d-\d\d\.json$'),
+      matches(r'^macroflame_backup_\d{4}-\d\d-\d\d\.json$'),
     );
     expect(files.sharedContent, contains('Döner'));
 

@@ -26,7 +26,7 @@ class PlatformBackupFiles implements BackupFiles {
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path, mimeType: 'application/json')],
-        subject: 'TrackingApp Backup',
+        subject: 'MacroFlame Backup',
       ),
     );
   }

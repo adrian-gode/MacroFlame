@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
+  <!-- MacroFlame: rote Flamme mit ausgesparter Gabel. Erzeugt von build_icon.py -->
+  
+  <g transform="translate(22 22) scale(0.56)">
+    <path d="M55,3 C58,18 76,28 79,48 C82,72 69,95 50,95 C31,95 20,80 21,63 C22,51 27,42 33,34 C33,40 35,44 38,46 C36,30 44,16 55,3 Z" fill="#E53935"/>
+    <rect x="40.10" y="49.0" width="4.2" height="16.0" rx="2.1" fill="#FFF3E8"/>
+    <rect x="47.90" y="49.0" width="4.2" height="16.0" rx="2.1" fill="#FFF3E8"/>
+    <rect x="55.70" y="49.0" width="4.2" height="16.0" rx="2.1" fill="#FFF3E8"/>
+    <path d="M40.10,63.0 H59.90 V66.0 C59.90,71.0 55.50,73.5 52.50,74.0 V84.5 A2.5,2.5 0 0 1 47.50,84.5 V74.0 C44.50,73.5 40.10,71.0 40.10,66.0 Z" fill="#FFF3E8"/>
+  </g>
+</svg>

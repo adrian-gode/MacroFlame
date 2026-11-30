@@ -36,7 +36,7 @@ class _BackupCardState extends ConsumerState<BackupCard> {
     final date = DateFormat('yyyy-MM-dd').format(DateTime.now());
     await ref
         .read(backupFilesProvider)
-        .share('tracking_app_backup_$date.json', json);
+        .share('macroflame_backup_$date.json', json);
   });
 
   Future<void> _import() => _run(() async {

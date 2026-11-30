@@ -118,7 +118,7 @@ class _ScannerError extends StatelessWidget {
     final text = switch (error.errorCode) {
       MobileScannerErrorCode.permissionDenied =>
         'Die App darf die Kamera nicht benutzen. Erlaube den Kamerazugriff '
-            'in den Android-Einstellungen unter Apps → Tracking App → '
+            'in den Android-Einstellungen unter Apps → MacroFlame → '
             'Berechtigungen.',
       MobileScannerErrorCode.unsupported =>
         'Dieses Gerät unterstützt das Scannen nicht.',

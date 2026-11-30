@@ -60,6 +60,7 @@ dev_dependencies:
   drift_dev: ^2.35.3
   build_runner: ^2.17.1
   sqlite3: ^3.9.2
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -102,3 +103,14 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# App-Icon (MacroFlame). Quellen und Anleitung: assets/icon/README.md
+# Neu erzeugen mit: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/icon/icon.png
+  min_sdk_android: 24
+  adaptive_icon_background: "#FFF3E8"
+  adaptive_icon_foreground: assets/icon/icon_foreground.png
+  remove_alpha_ios: true
