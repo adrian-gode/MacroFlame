@@ -7,6 +7,7 @@ import '../features/foods/data/food_repository.dart';
 import '../features/foods/presentation/barcode_scanner_page.dart';
 import '../features/goals/data/goals_repository.dart';
 import '../features/goals/domain/macro_calculator.dart';
+import '../features/streak/domain/streak_calculator.dart';
 import '../features/weight/data/weight_repository.dart';
 import 'database/app_database.dart';
 import 'local_day.dart';
@@ -70,6 +71,24 @@ final goalProvider = StreamProvider<Goal?>(
 final latestWeightProvider = StreamProvider<WeightEntry?>(
   (ref) => ref.watch(weightRepositoryProvider).watchLatest(),
 );
+
+final trackedDaysProvider = StreamProvider<List<LocalDay>>(
+  (ref) => ref.watch(diaryRepositoryProvider).watchTrackedDays(),
+);
+
+/// Die aktuelle Streak. `null`, solange die Daten laden oder die Streak in
+/// den Einstellungen ausgeschaltet ist.
+final streakProvider = Provider<StreakInfo?>((ref) {
+  final settings = ref.watch(settingsProvider).value;
+  final days = ref.watch(trackedDaysProvider).value;
+  if (settings == null || days == null || !settings.streakEnabled) {
+    return null;
+  }
+  return calculateStreak(
+    days,
+    LocalDay.today(dayStartHour: settings.dayStartHour),
+  );
+});
 
 final weightEntriesProvider = StreamProvider.autoDispose<List<WeightEntry>>(
   (ref) => ref.watch(weightRepositoryProvider).watchAll(),
