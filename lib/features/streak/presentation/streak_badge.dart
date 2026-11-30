@@ -127,7 +127,8 @@ class StreakBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Streak: ${streak.current} Tage',
+      message:
+          'Streak: ${streak.current == 1 ? '1 Tag' : '${streak.current} Tage'}',
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,

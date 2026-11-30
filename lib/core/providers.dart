@@ -9,6 +9,7 @@ import '../features/foods/data/food_repository.dart';
 import '../features/foods/presentation/barcode_scanner_page.dart';
 import '../features/goals/data/goals_repository.dart';
 import '../features/goals/domain/macro_calculator.dart';
+import '../features/settings/data/settings_repository.dart';
 import '../features/streak/domain/streak_calculator.dart';
 import '../features/weight/data/weight_repository.dart';
 import 'database/app_database.dart';
@@ -42,6 +43,10 @@ final foodRepositoryProvider = Provider<FoodRepository>(
 
 final diaryRepositoryProvider = Provider<DiaryRepository>(
   (ref) => DiaryRepository(ref.watch(databaseProvider)),
+);
+
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => SettingsRepository(ref.watch(databaseProvider)),
 );
 
 final settingsProvider = StreamProvider<AppSetting>((ref) {

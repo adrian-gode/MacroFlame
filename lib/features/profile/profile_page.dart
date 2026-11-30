@@ -5,6 +5,7 @@ import '../../core/providers.dart';
 import '../../shared/format.dart';
 import '../backup/presentation/backup_card.dart';
 import '../goals/presentation/goals_page.dart';
+import '../settings/settings_page.dart';
 
 /// Öffnet die Ziele über allen Tabs (ohne untere Leiste).
 void openGoalsPage(BuildContext context) {
@@ -12,6 +13,13 @@ void openGoalsPage(BuildContext context) {
     context,
     rootNavigator: true,
   ).push(MaterialPageRoute<void>(builder: (_) => const GoalsPage()));
+}
+
+void openSettingsPage(BuildContext context) {
+  Navigator.of(
+    context,
+    rootNavigator: true,
+  ).push(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
 }
 
 class ProfilePage extends ConsumerWidget {
@@ -25,7 +33,16 @@ class ProfilePage extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil')),
+      appBar: AppBar(
+        title: const Text('Profil'),
+        actions: [
+          IconButton(
+            tooltip: 'Einstellungen',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => openSettingsPage(context),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
@@ -71,6 +88,17 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
           const BackupCard(),
+          // Zusätzlich zum Zahnrad oben: gut sichtbar am Ende der Seite.
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              leading: const Icon(Icons.settings_outlined),
+              title: const Text('Einstellungen'),
+              subtitle: const Text('Tageswechsel, Mahlzeiten, Streak'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => openSettingsPage(context),
+            ),
+          ),
         ],
       ),
     );
