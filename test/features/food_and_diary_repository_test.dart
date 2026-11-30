@@ -8,11 +8,20 @@ import 'package:tracking_app/features/foods/data/food_repository.dart';
 import 'package:tracking_app/features/foods/domain/nutrition.dart';
 
 class FakeRemote implements FoodRemoteSource {
+  FakeRemote({this.products = const {}});
+
+  /// Produkte, die per Barcode „online“ gefunden werden.
+  final Map<String, RemoteFood> products;
+  final lookups = <String>[];
+
   @override
   Future<List<RemoteSearchHit>> search(String query) async => [];
 
   @override
-  Future<RemoteFood?> findByBarcode(String barcode) async => null;
+  Future<RemoteFood?> findByBarcode(String barcode) async {
+    lookups.add(barcode);
+    return products[barcode];
+  }
 }
 
 const skyr = RemoteFood(

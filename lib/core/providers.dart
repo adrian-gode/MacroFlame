@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show BuildContext;
 
 import '../features/diary/data/diary_repository.dart';
 import '../features/foods/data/food_remote_source.dart';
 import '../features/foods/data/food_repository.dart';
+import '../features/foods/presentation/barcode_scanner_page.dart';
 import '../features/goals/data/goals_repository.dart';
 import '../features/goals/domain/macro_calculator.dart';
 import '../features/weight/data/weight_repository.dart';
@@ -20,6 +22,13 @@ final databaseProvider = Provider<AppDatabase>((ref) {
 final foodRemoteSourceProvider = Provider<FoodRemoteSource>(
   (ref) => OpenFoodFactsSource(),
 );
+
+/// Öffnet die Kamera und liefert einen Barcode. In Tests ersetzbar, weil
+/// es dort keine Kamera gibt.
+final barcodeScannerProvider =
+    Provider<Future<String?> Function(BuildContext context)>(
+      (ref) => scanBarcode,
+    );
 
 final foodRepositoryProvider = Provider<FoodRepository>(
   (ref) => FoodRepository(

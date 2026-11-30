@@ -44,6 +44,9 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
   /// Barcode des Treffers, dessen Nährwerte gerade geladen werden.
   String? _loadingBarcode;
 
+  /// Ein gescanntes Produkt wird gerade bei Open Food Facts nachgeschlagen.
+  bool _scanLoading = false;
+
   @override
   void dispose() {
     _debounceTimer?.cancel();
@@ -127,6 +130,49 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
       if (mounted && _loadingBarcode != null) {
         setState(() => _loadingBarcode = null);
       }
+    }
+  }
+
+  /// Barcode scannen: erst lokal nachsehen (geht offline und sofort), sonst
+  /// bei Open Food Facts. Danach direkt der Mengen-Dialog.
+  Future<void> _scan() async {
+    FocusScope.of(context).unfocus();
+    final barcode = await ref.read(barcodeScannerProvider)(context);
+    if (barcode == null || !mounted) return;
+
+    final repo = ref.read(foodRepositoryProvider);
+    final local = await repo.findByBarcode(barcode);
+    if (!mounted) return;
+    if (local != null) return _pickFood(local);
+
+    setState(() => _scanLoading = true);
+    try {
+      final remote = await repo.findRemoteByBarcode(barcode);
+      if (!mounted) return;
+      if (remote == null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                'Produkt $barcode nicht gefunden oder ohne Nährwerte.',
+              ),
+              action: SnackBarAction(
+                label: 'Schnelleintrag',
+                onPressed: _quickAdd,
+              ),
+            ),
+          );
+        return;
+      }
+      final food = await repo.saveRemote(remote);
+      if (!mounted) return;
+      setState(() => _scanLoading = false);
+      await _pickFood(food);
+    } on RemoteFoodException catch (e) {
+      if (mounted) _showMessage(e.message);
+    } finally {
+      if (mounted && _scanLoading) setState(() => _scanLoading = false);
     }
   }
 
@@ -219,11 +265,22 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
               },
             ),
           IconButton(
+            tooltip: 'Barcode scannen',
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: _scanLoading ? null : _scan,
+          ),
+          IconButton(
             tooltip: 'Schnelleintrag',
             icon: const Icon(Icons.bolt),
             onPressed: _quickAdd,
           ),
         ],
+        bottom: _scanLoading
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(4),
+                child: LinearProgressIndicator(),
+              )
+            : null,
       ),
       body: _query.isEmpty ? _buildRecent() : _buildResults(),
     );
