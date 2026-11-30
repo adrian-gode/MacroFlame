@@ -10,6 +10,8 @@ import '../../core/providers.dart';
 import '../foods/domain/nutrition.dart';
 import '../foods/presentation/add_food_page.dart';
 import '../foods/presentation/amount_sheet.dart';
+import '../meals/data/meals_repository.dart';
+import '../meals/presentation/meal_editor_page.dart';
 import '../profile/profile_page.dart' show openGoalsPage;
 import 'presentation/day_summary_card.dart';
 import 'presentation/meal_section.dart';
@@ -59,7 +61,11 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
     if (!mounted) return;
 
     if (food != null) {
-      final result = await showAmountSheet(context, food, editing: entry);
+      final result = await showAmountSheet(
+        context,
+        food,
+        editing: AmountPrefill.fromEntry(entry),
+      );
       if (result == null) return;
       if (result.delete) return _delete(entry);
       await diary.updateFood(
@@ -79,6 +85,34 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
         nutrition: result.nutrition,
       );
     }
+  }
+
+  /// Übernimmt die Lebensmittel einer Mahlzeit in den Editor für eine neue
+  /// eigene Mahlzeit. Schnelleinträge haben kein Lebensmittel und fallen weg.
+  Future<void> _saveAsMeal(List<DiaryEntry> entries) async {
+    final foods = ref.read(foodRepositoryProvider);
+    final items = <MealItemDraft>[];
+    for (final entry in entries) {
+      final foodId = entry.foodId;
+      final grams = entry.grams;
+      if (foodId == null || grams == null) continue;
+      final food = await foods.byId(foodId);
+      if (food == null) continue;
+      // Der Eintrag kennt nur den Namen der Einheit.
+      final unit = (await foods.unitsFor(foodId))
+          .where((u) => u.name == entry.unitName)
+          .firstOrNull;
+      items.add(
+        MealItemDraft(
+          food: food,
+          grams: grams,
+          unit: unit,
+          unitCount: unit == null ? null : entry.unitCount,
+        ),
+      );
+    }
+    if (!mounted || items.isEmpty) return;
+    await openMealEditor(context, initialItems: items);
   }
 
   void _delete(DiaryEntry entry) {
@@ -176,6 +210,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
                   onAdd: () => _openAddFood(day, slot),
                   onDelete: _delete,
                   onEdit: _edit,
+                  onSaveAsMeal: _saveAsMeal,
                 ),
               Center(
                 child: TextButton.icon(

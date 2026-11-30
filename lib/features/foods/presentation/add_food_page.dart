@@ -8,20 +8,41 @@ import '../../../core/local_day.dart';
 import '../../../core/providers.dart';
 import '../../../shared/format.dart';
 import '../../diary/presentation/quick_add_dialog.dart';
+import '../../meals/data/meals_repository.dart';
+import '../../meals/presentation/log_meal_sheet.dart';
 import '../data/food_remote_source.dart';
 import 'amount_sheet.dart';
 
-/// Lebensmittel für eine Mahlzeit suchen und eintragen.
+/// Lebensmittel suchen und auswählen.
+///
+/// Zwei Einsatzzwecke:
+/// - **Tagebuch** ([AddFoodPage.new]): trägt direkt ein, zeigt außerdem
+///   eigene Mahlzeiten und den Schnelleintrag.
+/// - **Mahlzeit bearbeiten** ([AddFoodPage.picker]): gibt jede Auswahl an
+///   [onPicked] weiter.
 ///
 /// Ohne Suchbegriff stehen die zuletzt benutzten Lebensmittel oben. Lokale
 /// Treffer erscheinen sofort, Open Food Facts wird kurz verzögert gefragt.
-/// Nach dem Eintragen bleibt die Seite offen, damit man mehrere Dinge
-/// hintereinander eintragen kann.
+/// Nach dem Auswählen bleibt die Seite offen, damit man mehrere Dinge
+/// hintereinander hinzufügen kann.
 class AddFoodPage extends ConsumerStatefulWidget {
-  const AddFoodPage({super.key, required this.day, required this.slot});
+  const AddFoodPage({
+    super.key,
+    required LocalDay this.day,
+    required int this.slot,
+  }) : onPicked = null;
 
-  final LocalDay day;
-  final int slot;
+  const AddFoodPage.picker({
+    super.key,
+    required void Function(MealItemDraft item) this.onPicked,
+  }) : day = null,
+       slot = null;
+
+  final LocalDay? day;
+  final int? slot;
+  final void Function(MealItemDraft item)? onPicked;
+
+  bool get isPicker => onPicked != null;
 
   @override
   ConsumerState<AddFoodPage> createState() => _AddFoodPageState();
@@ -115,8 +136,8 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
       if (!mounted) return;
       if (remote == null) {
         _showMessage(
-          'Für „${hit.name}“ fehlen bei Open Food Facts die Nährwerte. '
-          'Nutze den Schnelleintrag.',
+          'Für „${hit.name}“ fehlen bei Open Food Facts die Nährwerte.'
+          '${widget.isPicker ? '' : ' Nutze den Schnelleintrag.'}',
         );
         return;
       }
@@ -157,10 +178,12 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
               content: Text(
                 'Produkt $barcode nicht gefunden oder ohne Nährwerte.',
               ),
-              action: SnackBarAction(
-                label: 'Schnelleintrag',
-                onPressed: _quickAdd,
-              ),
+              action: widget.isPicker
+                  ? null
+                  : SnackBarAction(
+                      label: 'Schnelleintrag',
+                      onPressed: _quickAdd,
+                    ),
             ),
           );
         return;
@@ -195,16 +218,23 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
     FoodUnit? unit,
     double? count,
   ) async {
-    await ref
-        .read(diaryRepositoryProvider)
-        .addFood(
-          day: widget.day,
-          slot: widget.slot,
-          food: food,
-          grams: grams,
-          unit: unit,
-          unitCount: count,
-        );
+    final onPicked = widget.onPicked;
+    if (onPicked != null) {
+      onPicked(
+        MealItemDraft(food: food, grams: grams, unit: unit, unitCount: count),
+      );
+    } else {
+      await ref
+          .read(diaryRepositoryProvider)
+          .addFood(
+            day: widget.day!,
+            slot: widget.slot!,
+            food: food,
+            grams: grams,
+            unit: unit,
+            unitCount: count,
+          );
+    }
     if (!mounted) return;
     _showAdded(food.name);
     if (_query.isNotEmpty) {
@@ -219,12 +249,30 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
     await ref
         .read(diaryRepositoryProvider)
         .addQuick(
-          day: widget.day,
-          slot: widget.slot,
+          day: widget.day!,
+          slot: widget.slot!,
           name: result.name,
           nutrition: result.nutrition,
         );
     if (mounted) _showAdded(result.name);
+  }
+
+  /// Tap auf eine eigene Mahlzeit: Vorschau mit Eintragen-Knopf.
+  Future<void> _pickMeal(MealWithItems meal) async {
+    final confirmed = await showLogMealSheet(context, meal);
+    if (confirmed == true) await _logMeal(meal);
+  }
+
+  Future<void> _logMeal(MealWithItems meal) async {
+    await ref
+        .read(mealsRepositoryProvider)
+        .logToDiary(
+          meal,
+          day: widget.day!,
+          slot: widget.slot!,
+          diary: ref.read(diaryRepositoryProvider),
+        );
+    if (mounted) _showAdded(meal.meal.name);
   }
 
   void _showAdded(String name) {
@@ -248,7 +296,9 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
           autofocus: true,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            hintText: 'Mahlzeit ${widget.slot + 1}: Lebensmittel suchen',
+            hintText: widget.isPicker
+                ? 'Lebensmittel suchen'
+                : 'Mahlzeit ${widget.slot! + 1}: Lebensmittel suchen',
             border: InputBorder.none,
           ),
           onChanged: _onQueryChanged,
@@ -269,11 +319,12 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
             icon: const Icon(Icons.qr_code_scanner),
             onPressed: _scanLoading ? null : _scan,
           ),
-          IconButton(
-            tooltip: 'Schnelleintrag',
-            icon: const Icon(Icons.bolt),
-            onPressed: _quickAdd,
-          ),
+          if (!widget.isPicker)
+            IconButton(
+              tooltip: 'Schnelleintrag',
+              icon: const Icon(Icons.bolt),
+              onPressed: _quickAdd,
+            ),
         ],
         bottom: _scanLoading
             ? const PreferredSize(
@@ -286,13 +337,26 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
     );
   }
 
+  /// Eigene Mahlzeiten (nur im Tagebuch), optional nach Namen gefiltert.
+  List<MealWithItems> _meals({String? filter}) {
+    if (widget.isPicker) return const [];
+    final meals = (ref.watch(mealsProvider).value ?? const <MealWithItems>[])
+        .where((m) => m.items.isNotEmpty);
+    if (filter == null) return meals.toList();
+    final words = filter.toLowerCase().split(RegExp(r'\s+'));
+    return meals
+        .where((m) => words.every(m.meal.name.toLowerCase().contains))
+        .toList();
+  }
+
   Widget _buildRecent() {
     final recent = ref.watch(recentFoodsProvider);
+    final meals = _meals();
     return recent.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => Center(child: Text('Fehler: $error')),
       data: (foods) {
-        if (foods.isEmpty) {
+        if (foods.isEmpty && meals.isEmpty) {
           return const _Hint(
             'Suche nach einem Lebensmittel. Was du einmal eingetragen hast, '
             'erscheint hier für den schnellen Zugriff.',
@@ -300,18 +364,46 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
         }
         return ListView(
           children: [
-            const _SectionHeader('Zuletzt verwendet'),
-            for (final food in foods) _localTile(food),
+            if (meals.isNotEmpty) ...[
+              const _SectionHeader('Meine Mahlzeiten'),
+              for (final meal in meals) _mealTile(meal),
+            ],
+            if (foods.isNotEmpty) ...[
+              const _SectionHeader('Zuletzt verwendet'),
+              for (final food in foods) _localTile(food),
+            ],
           ],
         );
       },
     );
   }
 
+  Widget _mealTile(MealWithItems meal) {
+    return ListTile(
+      leading: const Icon(Icons.restaurant_menu),
+      title: Text(meal.meal.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(
+        '${meal.items.length} Lebensmittel · '
+        '${formatWhole(meal.total.kcal)} kcal',
+      ),
+      trailing: IconButton(
+        tooltip: '${meal.meal.name} eintragen',
+        icon: const Icon(Icons.add_circle_outline),
+        onPressed: () => _logMeal(meal),
+      ),
+      onTap: () => _pickMeal(meal),
+    );
+  }
+
   Widget _buildResults() {
     final remote = _remoteResults;
+    final meals = _meals(filter: _query);
     return ListView(
       children: [
+        if (meals.isNotEmpty) ...[
+          const _SectionHeader('Meine Mahlzeiten'),
+          for (final meal in meals) _mealTile(meal),
+        ],
         if (_localResults.isNotEmpty) ...[
           const _SectionHeader('Gespeichert'),
           for (final food in _localResults) _localTile(food),

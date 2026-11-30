@@ -135,6 +135,34 @@ void main() {
     });
   });
 
+  test('Backup aus Schemaversion 1 (ohne Portionen in Mahlzeiten)', () async {
+    await fill(source);
+    final foodId = (await source.select(source.foods).getSingle()).id;
+    final mealId = await source
+        .into(source.meals)
+        .insert(MealsCompanion.insert(name: 'Porridge'));
+    await source
+        .into(source.mealItems)
+        .insert(
+          MealItemsCompanion.insert(mealId: mealId, foodId: foodId, grams: 80),
+        );
+    final json = jsonDecode(
+      await BackupService(source).exportJson(),
+    ) as Map<String, dynamic>;
+    // So sahen Backups vor Version 2 aus.
+    json['schemaVersion'] = 1;
+    for (final item in (json['data'] as Map)['meal_items'] as List) {
+      (item as Map)
+        ..remove('unitId')
+        ..remove('unitCount');
+    }
+
+    await BackupService(target).restore(jsonEncode(json));
+    final item = await target.select(target.mealItems).getSingle();
+    expect(item.grams, 80);
+    expect(item.unitId, isNull);
+  });
+
   test('Backup ohne Einstellungen legt Standardwerte an', () async {
     final json = jsonDecode(
       await BackupService(source).exportJson(),

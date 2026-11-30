@@ -29,12 +29,25 @@ class AppDatabase extends _$AppDatabase {
 
   /// Bei jeder Änderung am Schema erhöhen und unten eine Migration ergänzen.
   /// Sobald echte Nutzer Daten haben, darf nichts mehr verloren gehen.
+  ///
+  /// Versionen:
+  /// 1. Erste Version
+  /// 2. `meal_items.unit_id` und `meal_items.unit_count` (Portionen in
+  ///    eigenen Mahlzeiten)
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
+    // Schritt für Schritt: Ein Nutzer kann mehrere Versionen überspringen,
+    // dann laufen alle fehlenden Schritte nacheinander.
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(mealItems, mealItems.unitId);
+        await m.addColumn(mealItems, mealItems.unitCount);
+      }
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
 
