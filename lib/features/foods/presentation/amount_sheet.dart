@@ -24,15 +24,38 @@ class AmountResult {
   final bool delete;
 }
 
+/// Vorhandene Menge beim Bearbeiten (Tagebucheintrag oder Mahlzeit-
+/// Bestandteil). Die Einheit wird über ihre ID oder ihren Namen gefunden.
+class AmountPrefill {
+  const AmountPrefill({
+    required this.grams,
+    this.unitId,
+    this.unitName,
+    this.unitCount,
+  });
+
+  /// Ein Tagebucheintrag merkt sich nur den Namen der Einheit.
+  factory AmountPrefill.fromEntry(DiaryEntry entry) => AmountPrefill(
+    grams: entry.grams ?? 100,
+    unitName: entry.unitName,
+    unitCount: entry.unitCount,
+  );
+
+  final double grams;
+  final int? unitId;
+  final String? unitName;
+  final double? unitCount;
+}
+
 /// Fragt die Menge ab.
 ///
 /// Neu: vorausgefüllt mit Menge und Einheit vom letzten Mal.
-/// Mit [editing]: vorausgefüllt mit dem bestehenden Eintrag, dazu ein
+/// Mit [editing]: vorausgefüllt mit der bestehenden Menge, dazu ein
 /// Löschen-Knopf.
 Future<AmountResult?> showAmountSheet(
   BuildContext context,
   Food food, {
-  DiaryEntry? editing,
+  AmountPrefill? editing,
 }) {
   return showModalBottomSheet<AmountResult>(
     context: context,
@@ -46,7 +69,7 @@ class _AmountSheet extends ConsumerStatefulWidget {
   const _AmountSheet({required this.food, this.editing});
 
   final Food food;
-  final DiaryEntry? editing;
+  final AmountPrefill? editing;
 
   @override
   ConsumerState<_AmountSheet> createState() => _AmountSheetState();
@@ -66,9 +89,12 @@ class _AmountSheetState extends ConsumerState<_AmountSheet> {
     super.initState();
     final editing = widget.editing;
     if (editing != null) {
-      // Der Eintrag merkt sich nur den Namen der Einheit, nicht ihre ID.
-      _amountController.text = formatInput(editing.grams ?? 100);
-      _loadUnits(selectName: editing.unitName, count: editing.unitCount);
+      _amountController.text = formatInput(editing.grams);
+      _loadUnits(
+        selectId: editing.unitId,
+        selectName: editing.unitName,
+        count: editing.unitCount,
+      );
     } else {
       _amountController.text = formatInput(food.lastGrams ?? 100);
       _loadUnits(selectId: food.lastUnitId, count: food.lastUnitCount);
@@ -91,7 +117,11 @@ class _AmountSheetState extends ConsumerState<_AmountSheet> {
     setState(() {
       _units = units;
       final match = units
-          .where((u) => u.id == selectId || u.name == selectName)
+          .where(
+            (u) =>
+                (selectId != null && u.id == selectId) ||
+                (selectName != null && u.name == selectName),
+          )
           .firstOrNull;
       if (match != null) {
         _unit = match;

@@ -9,6 +9,7 @@ import '../features/foods/data/food_repository.dart';
 import '../features/foods/presentation/barcode_scanner_page.dart';
 import '../features/goals/data/goals_repository.dart';
 import '../features/goals/domain/macro_calculator.dart';
+import '../features/meals/data/meals_repository.dart';
 import '../features/settings/data/settings_repository.dart';
 import '../features/streak/domain/streak_calculator.dart';
 import '../features/weight/data/weight_repository.dart';
@@ -70,6 +71,14 @@ final backupServiceProvider = Provider<BackupService>(
 /// Teilen und Dateiauswahl fürs Backup; in Tests ersetzbar.
 final backupFilesProvider = Provider<BackupFiles>(
   (ref) => const PlatformBackupFiles(),
+);
+
+final mealsRepositoryProvider = Provider<MealsRepository>(
+  (ref) => MealsRepository(ref.watch(databaseProvider)),
+);
+
+final mealsProvider = StreamProvider<List<MealWithItems>>(
+  (ref) => ref.watch(mealsRepositoryProvider).watchAll(),
 );
 
 final goalsRepositoryProvider = Provider<GoalsRepository>(

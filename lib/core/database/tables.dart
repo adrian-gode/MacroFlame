@@ -62,6 +62,7 @@ class Meals extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
+/// Ein Lebensmittel in einer eigenen Mahlzeit, z. B. „2 × Ei (100 g)“.
 class MealItems extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get mealId =>
@@ -70,6 +71,15 @@ class MealItems extends Table {
       integer().references(Foods, #id, onDelete: KeyAction.cascade)();
   RealColumn get grams => real()();
   IntColumn get position => integer().withDefault(const Constant(0))();
+
+  // Seit Schemaversion 2: Menge als Portion („2 × Ei“). Ohne Einheit gilt
+  // [grams] in g bzw. ml. Wird die Einheit gelöscht, bleibt die Menge in g.
+  IntColumn get unitId => integer().nullable().references(
+    FoodUnits,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  RealColumn get unitCount => real().nullable()();
 }
 
 /// Ein Eintrag im Tagebuch.

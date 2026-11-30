@@ -1532,8 +1532,39 @@ class $MealItemsTable extends MealItems
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _unitIdMeta = const VerificationMeta('unitId');
   @override
-  List<GeneratedColumn> get $columns => [id, mealId, foodId, grams, position];
+  late final GeneratedColumn<int> unitId = GeneratedColumn<int>(
+    'unit_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES food_units (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _unitCountMeta = const VerificationMeta(
+    'unitCount',
+  );
+  @override
+  late final GeneratedColumn<double> unitCount = GeneratedColumn<double>(
+    'unit_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    mealId,
+    foodId,
+    grams,
+    position,
+    unitId,
+    unitCount,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1579,6 +1610,18 @@ class $MealItemsTable extends MealItems
         position.isAcceptableOrUnknown(data['position']!, _positionMeta),
       );
     }
+    if (data.containsKey('unit_id')) {
+      context.handle(
+        _unitIdMeta,
+        unitId.isAcceptableOrUnknown(data['unit_id']!, _unitIdMeta),
+      );
+    }
+    if (data.containsKey('unit_count')) {
+      context.handle(
+        _unitCountMeta,
+        unitCount.isAcceptableOrUnknown(data['unit_count']!, _unitCountMeta),
+      );
+    }
     return context;
   }
 
@@ -1608,6 +1651,14 @@ class $MealItemsTable extends MealItems
         DriftSqlType.int,
         data['${effectivePrefix}position'],
       )!,
+      unitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_id'],
+      ),
+      unitCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}unit_count'],
+      ),
     );
   }
 
@@ -1623,12 +1674,16 @@ class MealItem extends DataClass implements Insertable<MealItem> {
   final int foodId;
   final double grams;
   final int position;
+  final int? unitId;
+  final double? unitCount;
   const MealItem({
     required this.id,
     required this.mealId,
     required this.foodId,
     required this.grams,
     required this.position,
+    this.unitId,
+    this.unitCount,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1638,6 +1693,12 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     map['food_id'] = Variable<int>(foodId);
     map['grams'] = Variable<double>(grams);
     map['position'] = Variable<int>(position);
+    if (!nullToAbsent || unitId != null) {
+      map['unit_id'] = Variable<int>(unitId);
+    }
+    if (!nullToAbsent || unitCount != null) {
+      map['unit_count'] = Variable<double>(unitCount);
+    }
     return map;
   }
 
@@ -1648,6 +1709,12 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       foodId: Value(foodId),
       grams: Value(grams),
       position: Value(position),
+      unitId: unitId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unitId),
+      unitCount: unitCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unitCount),
     );
   }
 
@@ -1662,6 +1729,8 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       foodId: serializer.fromJson<int>(json['foodId']),
       grams: serializer.fromJson<double>(json['grams']),
       position: serializer.fromJson<int>(json['position']),
+      unitId: serializer.fromJson<int?>(json['unitId']),
+      unitCount: serializer.fromJson<double?>(json['unitCount']),
     );
   }
   @override
@@ -1673,6 +1742,8 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       'foodId': serializer.toJson<int>(foodId),
       'grams': serializer.toJson<double>(grams),
       'position': serializer.toJson<int>(position),
+      'unitId': serializer.toJson<int?>(unitId),
+      'unitCount': serializer.toJson<double?>(unitCount),
     };
   }
 
@@ -1682,12 +1753,16 @@ class MealItem extends DataClass implements Insertable<MealItem> {
     int? foodId,
     double? grams,
     int? position,
+    Value<int?> unitId = const Value.absent(),
+    Value<double?> unitCount = const Value.absent(),
   }) => MealItem(
     id: id ?? this.id,
     mealId: mealId ?? this.mealId,
     foodId: foodId ?? this.foodId,
     grams: grams ?? this.grams,
     position: position ?? this.position,
+    unitId: unitId.present ? unitId.value : this.unitId,
+    unitCount: unitCount.present ? unitCount.value : this.unitCount,
   );
   MealItem copyWithCompanion(MealItemsCompanion data) {
     return MealItem(
@@ -1696,6 +1771,8 @@ class MealItem extends DataClass implements Insertable<MealItem> {
       foodId: data.foodId.present ? data.foodId.value : this.foodId,
       grams: data.grams.present ? data.grams.value : this.grams,
       position: data.position.present ? data.position.value : this.position,
+      unitId: data.unitId.present ? data.unitId.value : this.unitId,
+      unitCount: data.unitCount.present ? data.unitCount.value : this.unitCount,
     );
   }
 
@@ -1706,13 +1783,16 @@ class MealItem extends DataClass implements Insertable<MealItem> {
           ..write('mealId: $mealId, ')
           ..write('foodId: $foodId, ')
           ..write('grams: $grams, ')
-          ..write('position: $position')
+          ..write('position: $position, ')
+          ..write('unitId: $unitId, ')
+          ..write('unitCount: $unitCount')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, mealId, foodId, grams, position);
+  int get hashCode =>
+      Object.hash(id, mealId, foodId, grams, position, unitId, unitCount);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1721,7 +1801,9 @@ class MealItem extends DataClass implements Insertable<MealItem> {
           other.mealId == this.mealId &&
           other.foodId == this.foodId &&
           other.grams == this.grams &&
-          other.position == this.position);
+          other.position == this.position &&
+          other.unitId == this.unitId &&
+          other.unitCount == this.unitCount);
 }
 
 class MealItemsCompanion extends UpdateCompanion<MealItem> {
@@ -1730,12 +1812,16 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
   final Value<int> foodId;
   final Value<double> grams;
   final Value<int> position;
+  final Value<int?> unitId;
+  final Value<double?> unitCount;
   const MealItemsCompanion({
     this.id = const Value.absent(),
     this.mealId = const Value.absent(),
     this.foodId = const Value.absent(),
     this.grams = const Value.absent(),
     this.position = const Value.absent(),
+    this.unitId = const Value.absent(),
+    this.unitCount = const Value.absent(),
   });
   MealItemsCompanion.insert({
     this.id = const Value.absent(),
@@ -1743,6 +1829,8 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     required int foodId,
     required double grams,
     this.position = const Value.absent(),
+    this.unitId = const Value.absent(),
+    this.unitCount = const Value.absent(),
   }) : mealId = Value(mealId),
        foodId = Value(foodId),
        grams = Value(grams);
@@ -1752,6 +1840,8 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     Expression<int>? foodId,
     Expression<double>? grams,
     Expression<int>? position,
+    Expression<int>? unitId,
+    Expression<double>? unitCount,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1759,6 +1849,8 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
       if (foodId != null) 'food_id': foodId,
       if (grams != null) 'grams': grams,
       if (position != null) 'position': position,
+      if (unitId != null) 'unit_id': unitId,
+      if (unitCount != null) 'unit_count': unitCount,
     });
   }
 
@@ -1768,6 +1860,8 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     Value<int>? foodId,
     Value<double>? grams,
     Value<int>? position,
+    Value<int?>? unitId,
+    Value<double?>? unitCount,
   }) {
     return MealItemsCompanion(
       id: id ?? this.id,
@@ -1775,6 +1869,8 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
       foodId: foodId ?? this.foodId,
       grams: grams ?? this.grams,
       position: position ?? this.position,
+      unitId: unitId ?? this.unitId,
+      unitCount: unitCount ?? this.unitCount,
     );
   }
 
@@ -1796,6 +1892,12 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
     if (position.present) {
       map['position'] = Variable<int>(position.value);
     }
+    if (unitId.present) {
+      map['unit_id'] = Variable<int>(unitId.value);
+    }
+    if (unitCount.present) {
+      map['unit_count'] = Variable<double>(unitCount.value);
+    }
     return map;
   }
 
@@ -1806,7 +1908,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItem> {
           ..write('mealId: $mealId, ')
           ..write('foodId: $foodId, ')
           ..write('grams: $grams, ')
-          ..write('position: $position')
+          ..write('position: $position, ')
+          ..write('unitId: $unitId, ')
+          ..write('unitCount: $unitCount')
           ..write(')'))
         .toString();
   }
@@ -3701,6 +3805,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'food_units',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('meal_items', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'foods',
         limitUpdateKind: UpdateKind.delete,
       ),
@@ -4450,6 +4561,24 @@ final class $$FoodUnitsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$MealItemsTable, List<MealItem>>
+  _mealItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.mealItems,
+    aliasName: 'food_units__id__meal_items__unit_id',
+  );
+
+  $$MealItemsTableProcessedTableManager get mealItemsRefs {
+    final manager = $$MealItemsTableTableManager(
+      $_db,
+      $_db.mealItems,
+    ).filter((f) => f.unitId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_mealItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$FoodUnitsTableFilterComposer
@@ -4497,6 +4626,31 @@ class $$FoodUnitsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> mealItemsRefs(
+    Expression<bool> Function($$MealItemsTableFilterComposer f) f,
+  ) {
+    final $$MealItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.mealItems,
+      getReferencedColumn: (t) => t.unitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MealItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.mealItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -4588,6 +4742,31 @@ class $$FoodUnitsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> mealItemsRefs<T extends Object>(
+    Expression<T> Function($$MealItemsTableAnnotationComposer a) f,
+  ) {
+    final $$MealItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.mealItems,
+      getReferencedColumn: (t) => t.unitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MealItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.mealItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$FoodUnitsTableTableManager
@@ -4603,7 +4782,7 @@ class $$FoodUnitsTableTableManager
           $$FoodUnitsTableUpdateCompanionBuilder,
           (FoodUnit, $$FoodUnitsTableReferences),
           FoodUnit,
-          PrefetchHooks Function({bool foodId})
+          PrefetchHooks Function({bool foodId, bool mealItemsRefs})
         > {
   $$FoodUnitsTableTableManager(_$AppDatabase db, $FoodUnitsTable table)
     : super(
@@ -4648,10 +4827,10 @@ class $$FoodUnitsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({foodId = false}) {
+          prefetchHooksCallback: ({foodId = false, mealItemsRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [],
+              explicitlyWatchedTables: [if (mealItemsRefs) db.mealItems],
               addJoins:
                   <
                     T extends TableManagerState<
@@ -4683,7 +4862,28 @@ class $$FoodUnitsTableTableManager
                     return state;
                   },
               getPrefetchedDataCallback: (items) async {
-                return [];
+                return [
+                  if (mealItemsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      FoodUnit,
+                      $FoodUnitsTable,
+                      MealItem,
+                      $MealItemsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$FoodUnitsTableReferences
+                          ._mealItemsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$FoodUnitsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).mealItemsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'unit_id',
+                      typedResults: items,
+                    ),
+                ];
               },
             );
           },
@@ -4703,7 +4903,7 @@ typedef $$FoodUnitsTableProcessedTableManager =
       $$FoodUnitsTableUpdateCompanionBuilder,
       (FoodUnit, $$FoodUnitsTableReferences),
       FoodUnit,
-      PrefetchHooks Function({bool foodId})
+      PrefetchHooks Function({bool foodId, bool mealItemsRefs})
     >;
 typedef $$MealsTableCreateCompanionBuilder = MealsCompanion Function({
   Value<int> id,
@@ -4952,6 +5152,8 @@ typedef $$MealItemsTableCreateCompanionBuilder = MealItemsCompanion Function({
   required int foodId,
   required double grams,
   Value<int> position,
+  Value<int?> unitId,
+  Value<double?> unitCount,
 });
 typedef $$MealItemsTableUpdateCompanionBuilder = MealItemsCompanion Function({
   Value<int> id,
@@ -4959,6 +5161,8 @@ typedef $$MealItemsTableUpdateCompanionBuilder = MealItemsCompanion Function({
   Value<int> foodId,
   Value<double> grams,
   Value<int> position,
+  Value<int?> unitId,
+  Value<double?> unitCount,
 });
 
 final class $$MealItemsTableReferences
@@ -4998,6 +5202,23 @@ final class $$MealItemsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static $FoodUnitsTable _unitIdTable(_$AppDatabase db) =>
+      db.foodUnits.createAlias('meal_items__unit_id__food_units__id');
+
+  $$FoodUnitsTableProcessedTableManager? get unitId {
+    final $_column = $_itemColumn<int>('unit_id');
+    if ($_column == null) return null;
+    final manager = $$FoodUnitsTableTableManager(
+      $_db,
+      $_db.foodUnits,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_unitIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 }
 
 class $$MealItemsTableFilterComposer
@@ -5021,6 +5242,11 @@ class $$MealItemsTableFilterComposer
 
   ColumnFilters<int> get position => $composableBuilder(
     column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get unitCount => $composableBuilder(
+    column: $table.unitCount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5069,6 +5295,29 @@ class $$MealItemsTableFilterComposer
     );
     return composer;
   }
+
+  $$FoodUnitsTableFilterComposer get unitId {
+    final $$FoodUnitsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.unitId,
+      referencedTable: $db.foodUnits,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoodUnitsTableFilterComposer(
+            $db: $db,
+            $table: $db.foodUnits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$MealItemsTableOrderingComposer
@@ -5092,6 +5341,11 @@ class $$MealItemsTableOrderingComposer
 
   ColumnOrderings<int> get position => $composableBuilder(
     column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get unitCount => $composableBuilder(
+    column: $table.unitCount,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5140,6 +5394,29 @@ class $$MealItemsTableOrderingComposer
     );
     return composer;
   }
+
+  $$FoodUnitsTableOrderingComposer get unitId {
+    final $$FoodUnitsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.unitId,
+      referencedTable: $db.foodUnits,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoodUnitsTableOrderingComposer(
+            $db: $db,
+            $table: $db.foodUnits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$MealItemsTableAnnotationComposer
@@ -5159,6 +5436,9 @@ class $$MealItemsTableAnnotationComposer
 
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<double> get unitCount =>
+      $composableBuilder(column: $table.unitCount, builder: (column) => column);
 
   $$MealsTableAnnotationComposer get mealId {
     final $$MealsTableAnnotationComposer composer = $composerBuilder(
@@ -5205,6 +5485,29 @@ class $$MealItemsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$FoodUnitsTableAnnotationComposer get unitId {
+    final $$FoodUnitsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.unitId,
+      referencedTable: $db.foodUnits,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoodUnitsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.foodUnits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$MealItemsTableTableManager
@@ -5220,7 +5523,7 @@ class $$MealItemsTableTableManager
           $$MealItemsTableUpdateCompanionBuilder,
           (MealItem, $$MealItemsTableReferences),
           MealItem,
-          PrefetchHooks Function({bool mealId, bool foodId})
+          PrefetchHooks Function({bool mealId, bool foodId, bool unitId})
         > {
   $$MealItemsTableTableManager(_$AppDatabase db, $MealItemsTable table)
     : super(
@@ -5240,12 +5543,16 @@ class $$MealItemsTableTableManager
                 Value<int> foodId = const Value.absent(),
                 Value<double> grams = const Value.absent(),
                 Value<int> position = const Value.absent(),
+                Value<int?> unitId = const Value.absent(),
+                Value<double?> unitCount = const Value.absent(),
               }) => MealItemsCompanion(
                 id: id,
                 mealId: mealId,
                 foodId: foodId,
                 grams: grams,
                 position: position,
+                unitId: unitId,
+                unitCount: unitCount,
               ),
           createCompanionCallback:
               ({
@@ -5254,12 +5561,16 @@ class $$MealItemsTableTableManager
                 required int foodId,
                 required double grams,
                 Value<int> position = const Value.absent(),
+                Value<int?> unitId = const Value.absent(),
+                Value<double?> unitCount = const Value.absent(),
               }) => MealItemsCompanion.insert(
                 id: id,
                 mealId: mealId,
                 foodId: foodId,
                 grams: grams,
                 position: position,
+                unitId: unitId,
+                unitCount: unitCount,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -5269,56 +5580,68 @@ class $$MealItemsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({mealId = false, foodId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (mealId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.mealId,
-                        referencedTable: $$MealItemsTableReferences
-                            ._mealIdTable(db),
-                        referencedColumn: $$MealItemsTableReferences
-                            ._mealIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-                    if (foodId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.foodId,
-                        referencedTable: $$MealItemsTableReferences
-                            ._foodIdTable(db),
-                        referencedColumn: $$MealItemsTableReferences
-                            ._foodIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({mealId = false, foodId = false, unitId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (mealId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.mealId,
+                            referencedTable: $$MealItemsTableReferences
+                                ._mealIdTable(db),
+                            referencedColumn: $$MealItemsTableReferences
+                                ._mealIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (foodId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.foodId,
+                            referencedTable: $$MealItemsTableReferences
+                                ._foodIdTable(db),
+                            referencedColumn: $$MealItemsTableReferences
+                                ._foodIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (unitId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.unitId,
+                            referencedTable: $$MealItemsTableReferences
+                                ._unitIdTable(db),
+                            referencedColumn: $$MealItemsTableReferences
+                                ._unitIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -5335,7 +5658,7 @@ typedef $$MealItemsTableProcessedTableManager =
       $$MealItemsTableUpdateCompanionBuilder,
       (MealItem, $$MealItemsTableReferences),
       MealItem,
-      PrefetchHooks Function({bool mealId, bool foodId})
+      PrefetchHooks Function({bool mealId, bool foodId, bool unitId})
     >;
 typedef $$DiaryEntriesTableCreateCompanionBuilder =
     DiaryEntriesCompanion Function({

@@ -14,7 +14,11 @@ class MealSection extends StatelessWidget {
     required this.onAdd,
     required this.onDelete,
     required this.onEdit,
+    this.onSaveAsMeal,
   });
+
+  /// Speichert die Lebensmittel dieser Mahlzeit als eigene Mahlzeit.
+  final ValueChanged<List<DiaryEntry>>? onSaveAsMeal;
 
   final String title;
   final List<DiaryEntry> entries;
@@ -37,10 +41,28 @@ class MealSection extends StatelessWidget {
             subtitle: entries.isEmpty
                 ? null
                 : Text('${formatWhole(kcal)} kcal'),
-            trailing: IconButton.filledTonal(
-              tooltip: '$title: Eintrag hinzufügen',
-              icon: const Icon(Icons.add),
-              onPressed: onAdd,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Menü nur, wenn es Lebensmittel gibt, die man als Vorlage
+                // speichern kann (Schnelleinträge haben keins).
+                if (onSaveAsMeal != null &&
+                    entries.any((e) => e.foodId != null))
+                  PopupMenuButton<void>(
+                    tooltip: '$title: Weitere Aktionen',
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                        onTap: () => onSaveAsMeal!(entries),
+                        child: const Text('Als eigene Mahlzeit speichern'),
+                      ),
+                    ],
+                  ),
+                IconButton.filledTonal(
+                  tooltip: '$title: Eintrag hinzufügen',
+                  icon: const Icon(Icons.add),
+                  onPressed: onAdd,
+                ),
+              ],
             ),
             onTap: onAdd,
           ),
