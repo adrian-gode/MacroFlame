@@ -192,6 +192,25 @@ void main() {
     expect(find.text('noch 2.600'), findsOneWidget);
     expect(find.text('0 / 160 g'), findsOneWidget);
 
+    // Bearbeiten direkt aus dem Tagebuch: Werte stehen ohne Tausenderpunkt
+    // im Feld und bleiben beim Speichern unverändert (nicht 2,6 kcal).
+    await tester.tap(find.byTooltip('Ziele bearbeiten'));
+    await settle(tester);
+    expect(find.widgetWithText(TextField, '2600'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      save,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(GoalsPage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(save);
+    await settle(tester);
+    expect(find.text('noch 2.600'), findsOneWidget);
+
     await tester.tap(find.text('Profil'));
     await settle(tester);
     expect(find.text('Abnehmen · 80 kg'), findsOneWidget);

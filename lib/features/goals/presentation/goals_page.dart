@@ -33,7 +33,7 @@ class _GoalsPageState extends ConsumerState<GoalsPage> {
     super.initState();
     final goal = ref.read(goalProvider).value;
     final weight = ref.read(latestWeightProvider).value;
-    String text(double? v) => v == null ? '' : formatDecimal(v);
+    String text(double? v) => v == null ? '' : formatInput(v);
 
     _initialWeight = weight?.weightKg;
     _weight.text = text(weight?.weightKg);

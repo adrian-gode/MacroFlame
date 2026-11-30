@@ -23,10 +23,40 @@ class DaySummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = targets;
+    if (t == null) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: _withoutGoals(context),
+        ),
+      );
+    }
+    // Mit Zielen: Die ganze Karte öffnet die Ziele zum Bearbeiten, dazu ein
+    // kleines Stift-Symbol als sichtbarer Hinweis.
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-        child: t == null ? _withoutGoals(context) : _withGoals(context, t),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onSetGoals,
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              child: _withGoals(context, t),
+            ),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: IconButton(
+                tooltip: 'Ziele bearbeiten',
+                iconSize: 18,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.edit_outlined),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                onPressed: onSetGoals,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -59,38 +89,42 @@ class DaySummaryCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Wrap statt Row: Ist das Handy zu schmal, rutscht „noch …“ in die
-        // nächste Zeile, statt über den Rand zu laufen.
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.end,
-          spacing: 8,
-          children: [
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: formatWhole(total.kcal),
-                    style: theme.textTheme.headlineMedium,
-                  ),
-                  TextSpan(
-                    text: ' / ${formatWhole(t.kcal)} kcal',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+        // nächste Zeile, statt über den Rand zu laufen. Rechts Platz für
+        // das Stift-Symbol lassen.
+        Padding(
+          padding: const EdgeInsets.only(right: 28),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 8,
+            children: [
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: formatWhole(total.kcal),
+                      style: theme.textTheme.headlineMedium,
                     ),
-                  ),
-                ],
+                    TextSpan(
+                      text: ' / ${formatWhole(t.kcal)} kcal',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                remaining >= 0
-                    ? 'noch ${formatWhole(remaining)}'
-                    : '${formatWhole(-remaining)} über Ziel',
-                style: theme.textTheme.titleSmall,
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  remaining >= 0
+                      ? 'noch ${formatWhole(remaining)}'
+                      : '${formatWhole(-remaining)} über Ziel',
+                  style: theme.textTheme.titleSmall,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 8),
         _Bar(value: total.kcal, target: t.kcal, height: 10),

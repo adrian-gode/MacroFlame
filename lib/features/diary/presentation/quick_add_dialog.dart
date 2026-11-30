@@ -50,7 +50,7 @@ class _QuickAddDialogState extends State<_QuickAddDialog> {
 
   static TextEditingController _prefilled(double? value) =>
       TextEditingController(
-        text: value == null || value == 0 ? '' : formatDecimal(value),
+        text: value == null || value == 0 ? '' : formatInput(value),
       );
 
   @override

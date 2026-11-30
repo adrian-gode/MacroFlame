@@ -67,10 +67,10 @@ class _AmountSheetState extends ConsumerState<_AmountSheet> {
     final editing = widget.editing;
     if (editing != null) {
       // Der Eintrag merkt sich nur den Namen der Einheit, nicht ihre ID.
-      _amountController.text = formatDecimal(editing.grams ?? 100);
+      _amountController.text = formatInput(editing.grams ?? 100);
       _loadUnits(selectName: editing.unitName, count: editing.unitCount);
     } else {
-      _amountController.text = formatDecimal(food.lastGrams ?? 100);
+      _amountController.text = formatInput(food.lastGrams ?? 100);
       _loadUnits(selectId: food.lastUnitId, count: food.lastUnitCount);
     }
   }
@@ -95,7 +95,7 @@ class _AmountSheetState extends ConsumerState<_AmountSheet> {
           .firstOrNull;
       if (match != null) {
         _unit = match;
-        _amountController.text = formatDecimal(count ?? 1);
+        _amountController.text = formatInput(count ?? 1);
       }
     });
   }
