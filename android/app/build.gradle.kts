@@ -1,10 +1,30 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Upload-Schlüssel für Play-Store-Builds. Die Datei android/key.properties
+// liegt nur lokal (siehe .gitignore) und enthält:
+//   storeFile=<Pfad zur .jks-Datei>
+//   storePassword=...
+//   keyAlias=upload
+//   keyPassword=...
+// Anleitung: docs/release.md
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        FileInputStream(keystorePropertiesFile).use { load(it) }
+    }
+}
+val hasUploadKey = keystorePropertiesFile.exists()
+
 android {
+    // Interner Paketname des Codes (MainActivity, Ressourcen). Darf von der
+    // applicationId abweichen und bleibt, um keinen Code verschieben zu müssen.
     namespace = "io.github.adriangode.tracking_app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -15,25 +35,42 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "io.github.adriangode.tracking_app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        // Eindeutige App-ID im Play Store. Nach dem ersten Upload nicht mehr
+        // änderbar.
+        applicationId = "io.github.adriangode.macroflame"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
+        // Kommt aus pubspec.yaml (version: <versionName>+<versionCode>).
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Ohne key.properties wird mit dem Debug-Schlüssel signiert, damit
+            // `flutter run --release` auch ohne Upload-Schlüssel klappt. Der
+            // Play Store lehnt solche Builds ab, es kann also nichts Falsches
+            // veröffentlicht werden.
+            signingConfig = if (hasUploadKey) {
+                signingConfigs.getByName("release")
+            } else {
+                logger.warn(
+                    "WARNUNG: android/key.properties fehlt – Release wird mit " +
+                        "dem Debug-Schlüssel signiert (nicht für den Play Store)."
+                )
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

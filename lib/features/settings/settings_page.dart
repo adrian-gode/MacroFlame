@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/providers.dart';
+import 'presentation/about_section.dart';
 
 /// App-Einstellungen. Jede Änderung wird sofort gespeichert.
 class SettingsPage extends ConsumerWidget {
@@ -86,6 +87,8 @@ class SettingsPage extends ConsumerWidget {
                   value: settings.streakEnabled,
                   onChanged: repo.setStreakEnabled,
                 ),
+                const _Header('Über MacroFlame'),
+                const AboutSection(),
               ],
             ),
     );
