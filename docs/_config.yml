@@ -1,0 +1,10 @@
+# GitHub Pages (Jekyll) für die öffentlichen Seiten von MacroFlame.
+# Veröffentlicht aus dem Ordner /docs des Branches main.
+title: MacroFlame
+description: Schlanker Kalorien- und Makro-Tracker ohne Werbung
+lang: de
+theme: jekyll-theme-minimal
+
+# Interne Entwicklerdokumentation nicht als Webseite veröffentlichen.
+exclude:
+  - release.md
