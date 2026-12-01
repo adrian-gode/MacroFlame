@@ -36,7 +36,8 @@ Die App speichert folgende Angaben ausschließlich lokal auf deinem Gerät:
 
 Diese Daten werden nicht an mich oder an Dritte übertragen. Du kannst sie
 jederzeit löschen, indem du die App deinstallierst oder in den
-Android-Einstellungen die App-Daten löschst.
+Android-Einstellungen die App-Daten löschst. Eine Anleitung findest du unter
+[Daten löschen](../daten-loeschen/).
 
 ## 3. Online-Suche nach Lebensmitteln (Open Food Facts)
 
