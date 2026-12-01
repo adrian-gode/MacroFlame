@@ -8,3 +8,4 @@ theme: jekyll-theme-minimal
 # Interne Entwicklerdokumentation nicht als Webseite veröffentlichen.
 exclude:
   - release.md
+  - store-listing.md
