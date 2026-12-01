@@ -12,6 +12,6 @@ alle Daten bleiben auf deinem Handy.
 - Gewichtsverlauf mit Trendlinie
 - Streak für tägliche Motivation
 
-[Datenschutzerklärung](datenschutz/)
+[Datenschutzerklärung](datenschutz/) · [Daten löschen](daten-loeschen/)
 
 Kontakt: [adrian.playstore4@gmail.com](mailto:adrian.playstore4@gmail.com)
